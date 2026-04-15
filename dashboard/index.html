@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nikhil Bank — Data Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #060912;
+    --surface: #0d1424;
+    --card: #111827;
+    --border: #1e2d45;
+    --accent: #00C2FF;
+    --green: #00E676;
+    --orange: #FF6B35;
+    --purple: #A855F7;
+    --yellow: #FFC400;
+    --text: #E8EDF5;
+    --muted: #4B6280;
+    --dim: #8899AA;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,194,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,194,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .dashboard { position: relative; z-index: 1; padding: 24px; max-width: 1400px; margin: 0 auto; }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo { display: flex; align-items: center; gap: 14px; }
+
+  .logo-icon {
+    width: 44px; height: 44px;
+    background: linear-gradient(135deg, var(--accent), #0066FF);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px; color: white;
+    box-shadow: 0 0 20px rgba(0,194,255,0.3);
+  }
+
+  .logo-text { font-family: 'Bebas Neue', sans-serif; font-size: 28px; letter-spacing: 2px; color: var(--text); }
+  .logo-sub { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--accent); letter-spacing: 3px; }
+
+  .header-right { display: flex; align-items: center; gap: 16px; }
+
+  .badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 2px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid;
+  }
+
+  .badge-live { border-color: var(--green); color: var(--green); background: rgba(0,230,118,0.08); }
+  .badge-date { border-color: var(--border); color: var(--dim); }
+
+  /* KPI Row */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+
+  .kpi-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+
+  .kpi-card.blue::before { background: linear-gradient(90deg, var(--accent), #0066FF); }
+  .kpi-card.green::before { background: linear-gradient(90deg, var(--green), #00A854); }
+  .kpi-card.orange::before { background: linear-gradient(90deg, var(--orange), #FF9500); }
+  .kpi-card.purple::before { background: linear-gradient(90deg, var(--purple), #6366F1); }
+
+  .kpi-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 2px;
+    color: var(--muted); text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .kpi-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px; line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .kpi-card.blue .kpi-value { color: var(--accent); }
+  .kpi-card.green .kpi-value { color: var(--green); }
+  .kpi-card.orange .kpi-value { color: var(--orange); }
+  .kpi-card.purple .kpi-value { color: var(--purple); }
+
+  .kpi-sub { font-size: 11px; color: var(--dim); }
+  .kpi-trend { font-size: 11px; color: var(--green); margin-top: 4px; }
+
+  /* Charts Grid */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .chart-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  .chart-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 2px;
+    color: var(--dim); text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .chart-heading {
+    font-size: 16px; font-weight: 600;
+    color: var(--text); margin-bottom: 20px;
+  }
+
+  /* Line Chart */
+  .line-chart { position: relative; height: 180px; }
+
+  svg { width: 100%; height: 100%; overflow: visible; }
+
+  /* Bottom Grid */
+  .bottom-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+  }
+
+  /* Bar Chart */
+  .bar-item {
+    display: flex; align-items: center;
+    gap: 10px; margin-bottom: 10px;
+  }
+
+  .bar-label { font-size: 12px; color: var(--dim); width: 80px; flex-shrink: 0; }
+
+  .bar-track {
+    flex: 1; height: 8px;
+    background: var(--surface); border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%; border-radius: 4px;
+    transition: width 1s ease;
+  }
+
+  .bar-value { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text); width: 55px; text-align: right; flex-shrink: 0; }
+
+  /* Donut Chart */
+  .donut-wrap { display: flex; align-items: center; gap: 24px; }
+  .donut-svg { width: 130px; height: 130px; flex-shrink: 0; }
+
+  .donut-legend { flex: 1; }
+  .legend-item { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .legend-label { font-size: 12px; color: var(--dim); flex: 1; }
+  .legend-value { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text); }
+
+  /* Table */
+  .mini-table { width: 100%; border-collapse: collapse; }
+  .mini-table th {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px; letter-spacing: 1px;
+    color: var(--muted); text-transform: uppercase;
+    padding: 6px 8px; text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .mini-table td {
+    font-size: 12px; color: var(--text);
+    padding: 8px 8px; border-bottom: 1px solid rgba(30,45,69,0.5);
+  }
+
+  .mini-table tr:hover td { background: rgba(0,194,255,0.04); }
+  .mini-table .cat-badge {
+    font-size: 10px; padding: 2px 8px; border-radius: 10px;
+    background: rgba(0,194,255,0.1); color: var(--accent);
+  }
+
+  /* Footer */
+  .footer {
+    margin-top: 20px; padding-top: 16px;
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+
+  .footer-left { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); }
+  .footer-right { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--accent); }
+
+  /* Animations */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes drawLine { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }
+  @keyframes countUp { from { opacity: 0; } to { opacity: 1; } }
+
+  .kpi-card { animation: fadeUp 0.5s ease forwards; }
+  .kpi-card:nth-child(1) { animation-delay: 0.1s; }
+  .kpi-card:nth-child(2) { animation-delay: 0.2s; }
+  .kpi-card:nth-child(3) { animation-delay: 0.3s; }
+  .kpi-card:nth-child(4) { animation-delay: 0.4s; }
+  .chart-card { animation: fadeUp 0.5s ease 0.5s forwards; opacity: 0; }
+
+  .line-path { stroke-dasharray: 1000; animation: drawLine 2s ease 0.8s forwards; }
+</style>
+</head>
+<body>
+<div class="dashboard">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="logo">
+      <div class="logo-icon">NB</div>
+      <div>
+        <div class="logo-text">NIKHIL BANK</div>
+        <div class="logo-sub">Data Analytics Dashboard</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="badge badge-live">● LIVE DATA</div>
+      <div class="badge badge-date">April 2025</div>
+    </div>
+  </div>
+
+  <!-- KPI Cards -->
+  <div class="kpi-row">
+    <div class="kpi-card blue">
+      <div class="kpi-label">Total Customers</div>
+      <div class="kpi-value">10K</div>
+      <div class="kpi-sub">Across Germany</div>
+      <div class="kpi-trend">↑ 7,777 Active (77.8%)</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">Total AUM</div>
+      <div class="kpi-value">€353K</div>
+      <div class="kpi-sub">Assets Under Management</div>
+      <div class="kpi-trend">↑ €2,451 Returns Paid</div>
+    </div>
+    <div class="kpi-card orange">
+      <div class="kpi-label">Transaction Volume</div>
+      <div class="kpi-value">€13.2M</div>
+      <div class="kpi-sub">95,094 Completed</div>
+      <div class="kpi-trend">↑ Avg €131.51 per Tx</div>
+    </div>
+    <div class="kpi-card purple">
+      <div class="kpi-label">Projected Revenue</div>
+      <div class="kpi-value">€164K</div>
+      <div class="kpi-sub">Annual Simulation</div>
+      <div class="kpi-trend">↑ 4 Revenue Streams</div>
+    </div>
+  </div>
+
+  <!-- Main Charts -->
+  <div class="charts-grid">
+    <!-- Line Chart -->
+    <div class="chart-card">
+      <div class="chart-title">Investment Trend</div>
+      <div class="chart-heading">Monthly Micro-Investments (€)</div>
+      <div class="line-chart">
+        <svg viewBox="0 0 600 180" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="lineGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#00C2FF" stop-opacity="0.3"/>
+              <stop offset="100%" stop-color="#00C2FF" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Grid lines -->
+          <line x1="0" y1="45" x2="600" y2="45" stroke="#1e2d45" stroke-width="1"/>
+          <line x1="0" y1="90" x2="600" y2="90" stroke="#1e2d45" stroke-width="1"/>
+          <line x1="0" y1="135" x2="600" y2="135" stroke="#1e2d45" stroke-width="1"/>
+
+          <!-- Y labels -->
+          <text x="0" y="42" fill="#4B6280" font-size="9" font-family="JetBrains Mono">25K</text>
+          <text x="0" y="87" fill="#4B6280" font-size="9" font-family="JetBrains Mono">23K</text>
+          <text x="0" y="132" fill="#4B6280" font-size="9" font-family="JetBrains Mono">21K</text>
+
+          <!-- Area fill -->
+          <path d="M40,52 L80,110 L120,50 L160,67 L200,65 L240,80 L280,60 L320,56 L360,78 L400,75 L440,76 L480,57 L520,87 L560,137 L600,79 L600,180 L40,180 Z"
+                fill="url(#lineGrad)"/>
+
+          <!-- Line -->
+          <path class="line-path"
+                d="M40,52 L80,110 L120,50 L160,67 L200,65 L240,80 L280,60 L320,56 L360,78 L400,75 L440,76 L480,57 L520,87 L560,137 L600,79"
+                fill="none" stroke="#00C2FF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+          <!-- Dots -->
+          <circle cx="40" cy="52" r="4" fill="#00C2FF"/>
+          <circle cx="120" cy="50" r="4" fill="#00C2FF"/>
+          <circle cx="480" cy="57" r="4" fill="#00C2FF"/>
+          <circle cx="560" cy="137" r="5" fill="#FF6B35"/>
+
+          <!-- X Labels -->
+          <text x="30" y="175" fill="#4B6280" font-size="8" font-family="JetBrains Mono">Jan</text>
+          <text x="110" y="175" fill="#4B6280" font-size="8" font-family="JetBrains Mono">Mar</text>
+          <text x="195" y="175" fill="#4B6280" font-size="8" font-family="JetBrains Mono">May</text>
+          <text x="275" y="175" fill="#4B6280" font-size="8" font-family="JetBrains Mono">Jul</text>
+          <text x="355" y="175" fill="#4B6280" font-size="8" font-family="JetBrains Mono">Sep</text>
+          <text x="435" y="175" fill="#4B6280" font-size="8" font-family="JetBrains Mono">Nov</text>
+          <text x="515" y="175" fill="#4B6280" font-size="8" font-family="JetBrains Mono">Feb</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Donut Chart -->
+    <div class="chart-card">
+      <div class="chart-title">Portfolio Segmentation</div>
+      <div class="chart-heading">Risk Profile Distribution</div>
+      <div class="donut-wrap">
+        <svg class="donut-svg" viewBox="0 0 130 130">
+          <circle cx="65" cy="65" r="50" fill="none" stroke="#1e2d45" stroke-width="20"/>
+          <!-- Conservative: 40% = 125.6 deg -->
+          <circle cx="65" cy="65" r="50" fill="none" stroke="#00C2FF" stroke-width="20"
+                  stroke-dasharray="125.6 188.4" stroke-dashoffset="0" transform="rotate(-90 65 65)"/>
+          <!-- Balanced: 40% -->
+          <circle cx="65" cy="65" r="50" fill="none" stroke="#00E676" stroke-width="20"
+                  stroke-dasharray="125.6 188.4" stroke-dashoffset="-125.6" transform="rotate(-90 65 65)"/>
+          <!-- Growth: 20% -->
+          <circle cx="65" cy="65" r="50" fill="none" stroke="#A855F7" stroke-width="20"
+                  stroke-dasharray="62.8 251.2" stroke-dashoffset="-251.2" transform="rotate(-90 65 65)"/>
+          <text x="65" y="60" text-anchor="middle" fill="#E8EDF5" font-family="Bebas Neue" font-size="22">10K</text>
+          <text x="65" y="76" text-anchor="middle" fill="#4B6280" font-family="JetBrains Mono" font-size="8">CUSTOMERS</text>
+        </svg>
+        <div class="donut-legend">
+          <div class="legend-item">
+            <div class="legend-dot" style="background:#00C2FF"></div>
+            <div class="legend-label">Conservative</div>
+            <div class="legend-value">4,035</div>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot" style="background:#00E676"></div>
+            <div class="legend-label">Balanced</div>
+            <div class="legend-value">3,971</div>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot" style="background:#A855F7"></div>
+            <div class="legend-label">Growth</div>
+            <div class="legend-value">1,994</div>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot" style="background:#FF6B35"></div>
+            <div class="legend-label">Churned</div>
+            <div class="legend-value">1,009</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Row -->
+  <div class="bottom-grid">
+
+    <!-- City Bar Chart -->
+    <div class="chart-card">
+      <div class="chart-title">Geographic Analysis</div>
+      <div class="chart-heading">Top Cities by Investment</div>
+      <div style="margin-top:8px">
+        <div class="bar-item">
+          <div class="bar-label">Bremen</div>
+          <div class="bar-track"><div class="bar-fill" style="width:100%;background:linear-gradient(90deg,#00C2FF,#0066FF)"></div></div>
+          <div class="bar-value">€25.8K</div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-label">Hanover</div>
+          <div class="bar-track"><div class="bar-fill" style="width:96%;background:linear-gradient(90deg,#00C2FF,#0066FF)"></div></div>
+          <div class="bar-value">€24.7K</div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-label">Cologne</div>
+          <div class="bar-track"><div class="bar-fill" style="width:94%;background:linear-gradient(90deg,#00C2FF,#0066FF)"></div></div>
+          <div class="bar-value">€24.3K</div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-label">Munich</div>
+          <div class="bar-track"><div class="bar-fill" style="width:94%;background:linear-gradient(90deg,#00C2FF,#0066FF)"></div></div>
+          <div class="bar-value">€24.3K</div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-label">Stuttgart</div>
+          <div class="bar-track"><div class="bar-fill" style="width:93%;background:linear-gradient(90deg,#00C2FF,#0066FF)"></div></div>
+          <div class="bar-value">€24.0K</div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-label">Hamburg</div>
+          <div class="bar-track"><div class="bar-fill" style="width:93%;background:linear-gradient(90deg,#00C2FF,#0066FF)"></div></div>
+          <div class="bar-value">€23.9K</div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-label">Berlin</div>
+          <div class="bar-track"><div class="bar-fill" style="width:91%;background:linear-gradient(90deg,#00C2FF,#0066FF)"></div></div>
+          <div class="bar-value">€23.4K</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Retailers Table -->
+    <div class="chart-card">
+      <div class="chart-title">Retail Partners</div>
+      <div class="chart-heading">Top Retailers by Volume</div>
+      <table class="mini-table">
+        <thead>
+          <tr>
+            <th>Retailer</th>
+            <th>Category</th>
+            <th>Invested</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Apple Store</td><td><span class="cat-badge">Electronics</span></td><td style="color:#00E676;font-family:'JetBrains Mono',monospace;font-size:11px">€92K</td></tr>
+          <tr><td>MediaMarkt</td><td><span class="cat-badge">Electronics</span></td><td style="color:#00E676;font-family:'JetBrains Mono',monospace;font-size:11px">€38K</td></tr>
+          <tr><td>Saturn</td><td><span class="cat-badge">Electronics</span></td><td style="color:#00C2FF;font-family:'JetBrains Mono',monospace;font-size:11px">€28K</td></tr>
+          <tr><td>IKEA</td><td><span class="cat-badge" style="background:rgba(168,85,247,0.1);color:#A855F7">Home</span></td><td style="color:#00C2FF;font-family:'JetBrains Mono',monospace;font-size:11px">€23K</td></tr>
+          <tr><td>Amazon</td><td><span class="cat-badge" style="background:rgba(255,196,0,0.1);color:#FFC400">Online</span></td><td style="color:#00C2FF;font-family:'JetBrains Mono',monospace;font-size:11px">€23K</td></tr>
+          <tr><td>Deutsche Bahn</td><td><span class="cat-badge" style="background:rgba(255,107,53,0.1);color:#FF6B35">Transport</span></td><td style="color:#00C2FF;font-family:'JetBrains Mono',monospace;font-size:11px">€14K</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ML Results -->
+    <div class="chart-card">
+      <div class="chart-title">ML Model Results</div>
+      <div class="chart-heading">Churn Prediction</div>
+
+      <div style="margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+          <span style="font-size:11px;color:var(--dim)">Model Accuracy</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--green)">100%</span>
+        </div>
+        <div style="height:6px;background:var(--surface);border-radius:3px">
+          <div style="width:100%;height:100%;background:linear-gradient(90deg,var(--green),#00A854);border-radius:3px"></div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+          <span style="font-size:11px;color:var(--dim)">ROC-AUC Score</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--green)">1.000</span>
+        </div>
+        <div style="height:6px;background:var(--surface);border-radius:3px">
+          <div style="width:100%;height:100%;background:linear-gradient(90deg,var(--green),#00A854);border-radius:3px"></div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:16px">
+        <div style="background:rgba(255,68,68,0.1);border:1px solid rgba(255,68,68,0.2);border-radius:8px;padding:10px;text-align:center">
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:#FF4444">1009</div>
+          <div style="font-size:9px;color:var(--dim);font-family:'JetBrains Mono',monospace">HIGH RISK</div>
+        </div>
+        <div style="background:rgba(0,230,118,0.1);border:1px solid rgba(0,230,118,0.2);border-radius:8px;padding:10px;text-align:center">
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--green)">3058</div>
+          <div style="font-size:9px;color:var(--dim);font-family:'JetBrains Mono',monospace">LOW RISK</div>
+        </div>
+        <div style="background:rgba(0,194,255,0.1);border:1px solid rgba(0,194,255,0.2);border-radius:8px;padding:10px;text-align:center">
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--accent)">3</div>
+          <div style="font-size:9px;color:var(--dim);font-family:'JetBrains Mono',monospace">MODELS</div>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;padding:10px;background:rgba(0,194,255,0.05);border:1px solid rgba(0,194,255,0.15);border-radius:8px">
+        <div style="font-size:10px;color:var(--dim);margin-bottom:4px">Models Trained</div>
+        <div style="font-size:11px;color:var(--text)">Logistic Regression · Random Forest · Gradient Boosting</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <div class="footer-left">NIKHIL BANK DATA PLATFORM · Built with Python · Pandas · Scikit-learn · SQLite</div>
+    <div class="footer-right">github.com/nikhilboddapati/nikhil-bank-data-platform</div>
+  </div>
+
+</div>
+</body>
+</html>
