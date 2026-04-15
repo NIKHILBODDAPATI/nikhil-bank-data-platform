@@ -1,0 +1,198 @@
+[
+  {
+    "timestamp": "2026-04-15 22:44:42",
+    "task": "extract_customers",
+    "status": "RUNNING",
+    "message": "Reading customers.csv...",
+    "records": null
+  },
+  {
+    "timestamp": "2026-04-15 22:44:42",
+    "task": "extract_customers",
+    "status": "SUCCESS",
+    "message": "Customers extracted",
+    "records": 10000
+  },
+  {
+    "timestamp": "2026-04-15 22:44:42",
+    "task": "extract_transactions",
+    "status": "RUNNING",
+    "message": "Reading transactions.csv...",
+    "records": null
+  },
+  {
+    "timestamp": "2026-04-15 22:44:42",
+    "task": "extract_transactions",
+    "status": "SUCCESS",
+    "message": "Transactions extracted",
+    "records": 100000
+  },
+  {
+    "timestamp": "2026-04-15 22:44:42",
+    "task": "extract_investments",
+    "status": "RUNNING",
+    "message": "Reading investments.csv...",
+    "records": null
+  },
+  {
+    "timestamp": "2026-04-15 22:44:43",
+    "task": "extract_investments",
+    "status": "SUCCESS",
+    "message": "Investments extracted",
+    "records": 68214
+  },
+  {
+    "timestamp": "2026-04-15 22:44:43",
+    "task": "transform_customers",
+    "status": "RUNNING",
+    "message": "Cleaning & enriching customer data...",
+    "records": null
+  },
+  {
+    "timestamp": "2026-04-15 22:44:43",
+    "task": "transform_customers",
+    "status": "SUCCESS",
+    "message": "Customers transformed. Removed 0 duplicates",
+    "records": 10000
+  },
+  {
+    "timestamp": "2026-04-15 22:44:43",
+    "task": "transform_transactions",
+    "status": "RUNNING",
+    "message": "Cleaning & enriching transaction data...",
+    "records": null
+  },
+  {
+    "timestamp": "2026-04-15 22:44:43",
+    "task": "transform_transactions",
+    "status": "SUCCESS",
+    "message": "Kept 95094 completed transactions from 100000 total",
+    "records": 95094
+  },
+  {
+    "timestamp": "2026-04-15 22:44:43",
+    "task": "transform_kpis",
+    "status": "RUNNING",
+    "message": "Computing business KPIs...",
+    "records": null
+  },
+  {
+    "timestamp": "2026-04-15 22:44:46",
+    "task": "transform_kpis",
+    "status": "SUCCESS",
+    "message": "KPI table built",
+    "records": 10000
+  },
+  {
+    "timestamp": "2026-04-15 22:44:46",
+    "task": "transform_daily_summary",
+    "status": "RUNNING",
+    "message": "Building daily summary...",
+    "records": null
+  },
+  {
+    "timestamp": "2026-04-15 22:44:46",
+    "task": "transform_daily_summary",
+    "status": "SUCCESS",
+    "message": "Daily summary built",
+    "records": 457
+  },
+  {
+    "timestamp": "2026-04-15 22:44:46",
+    "task": "load_to_db",
+    "status": "RUNNING",
+    "message": "Loading 5 tables to SQLite...",
+    "records": null
+  },
+  {
+    "timestamp": "2026-04-15 22:44:46",
+    "task": "load_to_db",
+    "status": "SUCCESS",
+    "message": "Table 'dim_customers' loaded",
+    "records": 10000
+  },
+  {
+    "timestamp": "2026-04-15 22:44:47",
+    "task": "load_to_db",
+    "status": "SUCCESS",
+    "message": "Table 'fact_transactions' loaded",
+    "records": 95094
+  },
+  {
+    "timestamp": "2026-04-15 22:44:47",
+    "task": "load_to_db",
+    "status": "SUCCESS",
+    "message": "Table 'dim_investments' loaded",
+    "records": 68214
+  },
+  {
+    "timestamp": "2026-04-15 22:44:47",
+    "task": "load_to_db",
+    "status": "SUCCESS",
+    "message": "Table 'mart_kpis' loaded",
+    "records": 10000
+  },
+  {
+    "timestamp": "2026-04-15 22:44:47",
+    "task": "load_to_db",
+    "status": "SUCCESS",
+    "message": "Table 'agg_daily_summary' loaded",
+    "records": 457
+  },
+  {
+    "timestamp": "2026-04-15 22:44:47",
+    "task": "load_to_db",
+    "status": "SUCCESS",
+    "message": "Database saved to C:\\Users\\Nikhil\\Desktop\\nikhil_bank\\2_etl_pipeline\\nikhil_bank.db",
+    "records": null
+  },
+  {
+    "timestamp": "2026-04-15 22:44:47",
+    "task": "validate",
+    "status": "RUNNING",
+    "message": "Running data quality checks...",
+    "records": null
+  },
+  {
+    "timestamp": "2026-04-15 22:44:47",
+    "task": "validate",
+    "status": "SUCCESS",
+    "message": "\u2713 10K customers loaded: 10000",
+    "records": null
+  },
+  {
+    "timestamp": "2026-04-15 22:44:47",
+    "task": "validate",
+    "status": "SUCCESS",
+    "message": "\u2713 90K+ transactions loaded: 95094",
+    "records": null
+  },
+  {
+    "timestamp": "2026-04-15 22:44:47",
+    "task": "validate",
+    "status": "SUCCESS",
+    "message": "\u2713 7K+ active customers: 7777",
+    "records": null
+  },
+  {
+    "timestamp": "2026-04-15 22:44:47",
+    "task": "validate",
+    "status": "SUCCESS",
+    "message": "\u2713 5K+ unique transacting customers: 8991",
+    "records": null
+  },
+  {
+    "timestamp": "2026-04-15 22:44:47",
+    "task": "validate",
+    "status": "SUCCESS",
+    "message": "\u2713 900+ churned customers: 1009",
+    "records": null
+  },
+  {
+    "timestamp": "2026-04-15 22:44:47",
+    "task": "validate",
+    "status": "SUCCESS",
+    "message": "Validation complete \u2014 5 passed, 0 failed",
+    "records": null
+  }
+]
